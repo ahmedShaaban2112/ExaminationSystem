@@ -1,5 +1,5 @@
-﻿using ExaminationSystem.Data;
-using ExaminationSystem.Models;
+﻿using ExaminationSystem.Models;
+using ExaminationSystem.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,43 +9,32 @@ namespace ExaminationSystem.Controllers
     [ApiController]
     public class CoursesController : ControllerBase
     {
-        Context context;
+        CourseRepository repository;
         public CoursesController()
         {
-            context = new Context();
+            repository = new CourseRepository();
         }
 
         [HttpPost]
-        public bool AddCourse(Course course)
+        public async Task<bool> AddCourse(Course course)
         {
-            context.Add(course);
-            context.SaveChanges();
+            await repository.AddAsync(course);
+            await repository.SaveAsync();
             return true;
         }
 
         [HttpGet]
         public async Task<IEnumerable<Course>> GetAll()
         {
-            return await context.courses
-                .Where(c => c.Deleted == false)
-                .ToListAsync();
+            return await repository.GetAll().ToListAsync();
         }
 
         [HttpDelete]
         public async Task<bool> Delete(int id) 
         {
-            var course = await context.courses
-                .AsTracking()
-                .FirstOrDefaultAsync(c => c.Id == id);
-
-            if (course != null) { 
-                course.Deleted = true;  
-                context.SaveChanges();
-
-                return true;
-            }
-
-            throw new Exception($"Course Not Found With Id : {id}");
+             await repository.DeleteAsync(id);
+             await repository.SaveAsync();
+             return true;
         }
     }
 }
