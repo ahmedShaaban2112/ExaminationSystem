@@ -51,4 +51,22 @@ public class QuestionsController : ControllerBase
 
         return true;
     }
+
+    [HttpDelete]
+    public async Task<bool> Delete(int id)
+    {
+        var question = await context.questions
+            .AsTracking()
+            .FirstOrDefaultAsync(q => q.Id == id);
+
+        if (question == null)
+            return false;
+
+        question.Deleted = true;
+        await context.SaveChangesAsync();
+
+        return true;
+    }
+
+
 }
