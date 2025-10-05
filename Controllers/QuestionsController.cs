@@ -1,6 +1,7 @@
 ﻿using ExaminationSystem.Data;
 using ExaminationSystem.Dtos;
 using ExaminationSystem.Models;
+using ExaminationSystem.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,17 +11,17 @@ namespace ExaminationSystem.Controllers;
 [ApiController]
 public class QuestionsController : ControllerBase
 {
-    Context context;
-    public QuestionsController()
+    private readonly QuestionRepository _repository;
+
+    public QuestionsController(QuestionRepository repository)
     {
-        context = new Context();
+        _repository = repository;
     }
 
     [HttpGet]
     public async Task<IEnumerable<QuestionDto>> GetAll()
     {
-        var questions = await context.questions
-            .Where(q => q.Deleted == false)
+        var questions = await _repository.GetAll()
             .Select(q => new QuestionDto
             {
                 Header = q.Header,
@@ -29,7 +30,7 @@ public class QuestionsController : ControllerBase
                     Text = c.Text
                 }).ToList()
             }).ToListAsync();
-         
+
         return questions;
     }
 
@@ -38,16 +39,15 @@ public class QuestionsController : ControllerBase
     {
         var Entity = new Question
         {
-            CourseId = createDto.CourseId,
             Header = createDto.Header,
             Choices = createDto.Choices.Select(c => new Choice
             {
-                Text = c.Text   
+                Text = c.Text
             }).ToList()
         };
 
-        await context.AddAsync(Entity);
-        context.SaveChanges();
+        await _repository.AddAsync(Entity);
+        await _repository.SaveAsync();
 
         return true;
     }
@@ -55,15 +55,27 @@ public class QuestionsController : ControllerBase
     [HttpDelete]
     public async Task<bool> Delete(int id)
     {
-        var question = await context.questions
-            .AsTracking()
-            .FirstOrDefaultAsync(q => q.Id == id);
+        await _repository.DeleteAsync(id);
+        await _repository.SaveAsync();
 
-        if (question == null)
+        return true;
+    }
+
+    [HttpPut]
+    public async Task<bool> Update(QuestionForUpdateDto Dto)
+    {
+        bool exists = await _repository.ExistsAsync(Dto.Id);
+        if (!exists)
             return false;
+            
+        Question question = new Question
+        {
+            Id = Dto.Id,
+            Header = Dto.Header
+        };
 
-        question.Deleted = true;
-        await context.SaveChangesAsync();
+        _repository.UpdateInclude(question, q => q.Header);
+        await _repository.SaveAsync();
 
         return true;
     }

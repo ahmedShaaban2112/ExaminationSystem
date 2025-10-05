@@ -20,6 +20,12 @@ public class QuestionForCreateDto
     public ICollection<ChoiceForCreateDto> Choices { get; set; } = [];
 }
 
+public class QuestionForUpdateDto
+{
+    public int Id { set; get; }
+    public string Header { get; set; } = string.Empty;
+}
+
 public class ChoiceForCreateDto
 {
     public string Text { get; set; } = string.Empty;

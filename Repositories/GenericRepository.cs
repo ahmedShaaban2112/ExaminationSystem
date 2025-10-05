@@ -1,7 +1,6 @@
 ﻿using ExaminationSystem.Data;
 using ExaminationSystem.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Dynamic;
 using System.Linq.Expressions;
 
 namespace ExaminationSystem.Repositories;
@@ -20,6 +19,11 @@ public class GenericRepository<T> where T : BaseModel
     public IQueryable<T> GetAll()
     {
         return _dbSet.Where(x => !x.Deleted);
+    }
+
+    public IQueryable<T> Get(Expression<Func<T,bool>> expression)
+    {
+        return GetAll().Where(expression);
     }
 
     public async Task<T?> GetByIdAsync(int id)
@@ -73,8 +77,14 @@ public class GenericRepository<T> where T : BaseModel
             entity.Deleted = true;
     }
 
+    public async Task<bool> ExistsAsync(int id)
+    {
+        return await _dbSet.AnyAsync(x => x.Id == id && !x.Deleted);
+    }
+
     public async Task<int> SaveAsync()
     {
         return await _context.SaveChangesAsync();
     }
+
 }
