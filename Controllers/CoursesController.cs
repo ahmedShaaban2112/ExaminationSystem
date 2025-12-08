@@ -1,5 +1,6 @@
 ﻿using ExaminationSystem.Models;
 using ExaminationSystem.Repositories;
+using ExaminationSystem.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PredicateExtensions;
@@ -12,9 +13,14 @@ namespace ExaminationSystem.Controllers
     public class CoursesController : ControllerBase
     {
         CourseRepository _repository;
-        public CoursesController()
+        private readonly ILogger<CoursesController> _logger;
+        private readonly RabbitMqPublisherService _publisher;
+
+        public CoursesController( ILogger<CoursesController> logger , RabbitMqPublisherService publisher)
         {
             _repository = new CourseRepository();
+            _logger = logger;
+            _publisher = publisher;
         }
 
         [HttpPost]
@@ -25,9 +31,21 @@ namespace ExaminationSystem.Controllers
             return true;
         }
 
+        [HttpPost]
+        public async Task<ActionResult<string>> SentMessage(string message)
+        {
+            await _publisher.SentMessage(message);
+            return Ok("Message Sent Success");
+        }
+
         [HttpGet]
         public async Task<IEnumerable<Course>> GetAll()
         {
+            _logger.LogInformation("Get All User is Fired");
+            _logger.LogWarning("Get All User is Fired");
+            _logger.LogError("Get All User is Fired");
+            _logger.LogCritical("Get All User is Fired");
+
             return await _repository.GetAll().ToListAsync();
         }
         [HttpGet]

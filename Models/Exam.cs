@@ -10,6 +10,7 @@ public class Exam : BaseModel
     public ExamType Type { get; set; }
     public int DurationInMintes { get; set; }
     public int InstructorId { get; set; }   
+    public int CourseId { get; set; }   
     public Course Course { get; set; } = new();
     public Instructor Instructor { get; set; } = new();
     public ICollection<Student> students { get; set; } = [];

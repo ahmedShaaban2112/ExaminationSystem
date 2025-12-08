@@ -1,4 +1,5 @@
 ﻿using ExaminationSystem.Models;
+using ExaminationSystem.Models.Enums;
 
 namespace ExaminationSystem.Dtos;
 
@@ -30,4 +31,14 @@ public class ChoiceForCreateDto
 {
     public string Text { get; set; } = string.Empty;
     public bool IsCorrect { get; set; }
+}
+
+public class CreateExamDto
+{
+    public string Name { get; set; } = string.Empty;
+    public DateTime Date { get; set; }
+    public ExamType Type { get; set; }
+    public int DurationInMintes { get; set; }
+    public int InstructorId { get; set; }
+    public int CourseId { get; set; }
 }

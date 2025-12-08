@@ -6,9 +6,17 @@ namespace ExaminationSystem.Data
 {
     public class Context : DbContext
     {
-        public DbSet<Course> courses {get; set;}
-        public DbSet<Question> questions {get; set;}
-        public DbSet<Choice> choices {get; set;}
+        public DbSet<Course> Courses { get; set; }
+        public DbSet<Question> Questions { get; set; }
+        public DbSet<Choice> Choices { get; set; }
+        public DbSet<ExamQuestion> ExamQuestions { get; set; }
+        public DbSet<Exam> Exams { get; set; }
+        public DbSet<ExamStudent> ExamStudents { get; set; }   
+        public DbSet<Instructor> Instructors { get; set; }  
+        public DbSet<Student> Students { get; set; }  
+        public DbSet<StudentAnswer> StudentAnswers { get; set; }  
+
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -19,6 +27,18 @@ namespace ExaminationSystem.Data
                    TrustServerCertificate=True;"
             ).UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
             .LogTo(log => Debug.WriteLine(log), LogLevel.Information);
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ExamStudent>()
+                .HasKey(ex => new { ex.ExamId, ex.StudentId });
+
+            modelBuilder.Entity<ExamQuestion>()
+                .HasKey(eq => new { eq.ExamId, eq.QuestionId });
+
+            modelBuilder.Entity<StudentAnswer>()
+                .HasKey(sa => new { sa.ExamId, sa.StudentId, sa.QuestionId });
         }
     }
 }
